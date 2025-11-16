@@ -118,7 +118,9 @@ import { setVariableQueryRunner, VariableQueryRunner } from './features/variable
 import { createQueryVariableAdapter } from './features/variables/query/adapter';
 import { createSystemVariableAdapter } from './features/variables/system/adapter';
 import { createTextBoxVariableAdapter } from './features/variables/textbox/adapter';
+import { initializeFeatureFlags } from './core/actions/featureFlipping';
 import { configureStore } from './store/configureStore';
+import { dispatch } from './store/store';
 
 // import symlinked extensions
 const extensionsIndex = require.context('.', true, /extensions\/index.ts/);
@@ -201,6 +203,11 @@ export class GrafanaApp {
       addExtensionReducers();
       configureStore();
       initExtensions();
+
+      // Initialize feature flags from the feature flipping plugin if user is authenticated
+      if (contextSrv.user.isSignedIn) {
+        dispatch(initializeFeatureFlags());
+      }
 
       initAlerting();
 
