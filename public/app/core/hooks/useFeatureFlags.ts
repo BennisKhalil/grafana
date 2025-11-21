@@ -1,6 +1,4 @@
-import { useSelector } from 'react-redux';
-
-import { StoreState } from 'app/types';
+import { StoreState, useSelector } from 'app/types/store';
 
 import {
   FeatureFlag,

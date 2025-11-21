@@ -1,5 +1,5 @@
 import { css, cx } from '@emotion/css';
-import { CSSProperties, ReactElement, ReactNode, useId, useState } from 'react';
+import { CSSProperties, ReactElement, ReactNode, useEffect, useId, useState } from 'react';
 import * as React from 'react';
 import { useMeasure, useToggle } from 'react-use';
 
@@ -7,6 +7,7 @@ import { GrafanaTheme2, LoadingState } from '@grafana/data';
 import { selectors } from '@grafana/e2e-selectors';
 import { t } from '@grafana/i18n';
 
+import { hidePanelMenuEffect } from '../../../../../addon-alpha/us33/hidePanelMenuHelper';
 import { useStyles2, useTheme2 } from '../../themes/ThemeContext';
 import { getFocusStyles } from '../../themes/mixins';
 import { DelayRender } from '../../utils/DelayRender';
@@ -23,6 +24,8 @@ import { PanelDescription } from './PanelDescription';
 import { PanelMenu } from './PanelMenu';
 import { PanelStatus } from './PanelStatus';
 import { TitleItem } from './TitleItem';
+
+
 
 /**
  * @internal
@@ -153,6 +156,12 @@ export function PanelChrome({
   onDragStart,
   showMenuAlways = false,
 }: PanelChromeProps) {
+
+  // Inject CSS to hide menu if needed
+  useEffect(() => {
+    hidePanelMenuEffect();
+  }, []);
+
   const theme = useTheme2();
   const styles = useStyles2(getStyles);
   const panelContentId = useId();
