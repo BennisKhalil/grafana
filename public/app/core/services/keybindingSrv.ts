@@ -1,5 +1,5 @@
 import { LegacyGraphHoverClearEvent, SetPanelAttentionEvent, locationUtil } from '@grafana/data';
-import { LocationService } from '@grafana/runtime';
+import { locationService, LocationService } from '@grafana/runtime';
 import appEvents from 'app/core/app_events';
 import { getExploreUrl } from 'app/core/utils/explore';
 import { toggleMockApiAndReload, togglePseudoLocale } from 'app/dev-utils';
@@ -7,6 +7,7 @@ import { SaveDashboardDrawer } from 'app/features/dashboard/components/SaveDashb
 import { ShareModal } from 'app/features/dashboard/components/ShareModal/ShareModal';
 import { DashboardModel } from 'app/features/dashboard/state/DashboardModel';
 
+import { shouldBlockShortcuts } from '../../../../addon-alpha/us33/keyBindingHelper';
 import { getTimeSrv } from '../../features/dashboard/services/TimeSrv';
 import {
   RemovePanelEvent,
@@ -159,6 +160,11 @@ export class KeybindingSrv {
     mousetrap.bind(
       keyArg,
       (evt) => {
+        // Check if shortcuts should be blocked (kiosk mode + feature flag disabled)
+        if (shouldBlockShortcuts(locationService)) {
+          return;
+        }
+
         evt.preventDefault();
         evt.stopPropagation();
         evt.returnValue = false;
@@ -172,6 +178,11 @@ export class KeybindingSrv {
     mousetrap.bindGlobal(
       keyArg,
       (evt) => {
+        // Check if shortcuts should be blocked (kiosk mode + feature flag disabled)
+        if (shouldBlockShortcuts(locationService)) {
+          return;
+        }
+
         evt.preventDefault();
         evt.stopPropagation();
         evt.returnValue = false;

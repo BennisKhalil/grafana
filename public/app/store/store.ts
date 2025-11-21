@@ -7,6 +7,10 @@ export let store: Store<StoreState>;
 
 export function setStore(newStore: Store<StoreState>) {
   store = newStore;
+
+  // Expose store on window for feature flag checks in @grafana/ui
+  // This allows PanelChrome to check feature flags without importing from app/
+  (window as any).__grafanaStore__ = newStore;
 }
 
 export function getState(): StoreState {

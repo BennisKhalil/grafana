@@ -37,7 +37,7 @@ const featureFlagsSlice = createSlice({
       state.loading = false;
       state.initialized = true;
       state.byId = payload.reduce<Record<string, FeatureFlag>>((acc, feature) => {
-        acc[feature.id] = feature;
+        acc[feature.feature] = feature;
         return acc;
       }, {});
     },

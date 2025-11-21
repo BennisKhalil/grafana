@@ -16,10 +16,22 @@ import { config, locationService } from '@grafana/runtime';
 import { LocalValueVariable, sceneGraph, VizPanel, VizPanelMenu } from '@grafana/scenes';
 import { DataQuery, OptionsWithLegend } from '@grafana/schema';
 import appEvents from 'app/core/app_events';
+import {
+  SHOW_VISUALIZATION_DOTS_SHARE_EXTERNALLY,
+  PANEL_MENU_ITEM_VIEW,
+  PANEL_MENU_ITEM_EDIT,
+  PANEL_MENU_ITEM_SHARE,
+  PANEL_MENU_ITEM_EXPLORE,
+  PANEL_MENU_ITEM_INSPECT,
+  PANEL_MENU_ITEM_MORE,
+  PANEL_MENU_ITEM_REMOVE,
+} from 'app/core/constants/featureFlags';
 import { createErrorNotification } from 'app/core/copy/appNotification';
+import { getKioskMode } from 'app/core/navigation/kiosk';
 import { notifyApp } from 'app/core/reducers/appNotification';
 import { contextSrv } from 'app/core/services/context_srv';
 import { getMessageFromError } from 'app/core/utils/errors';
+import { isFeatureEnabled } from 'app/core/utils/featureFlags';
 import { getCreateAlertInMenuAvailability } from 'app/features/alerting/unified/utils/access-control';
 import { scenesPanelToRuleFormValues } from 'app/features/alerting/unified/utils/rule-form';
 import { getTrackingSource, shareDashboardType } from 'app/features/dashboard/components/ShareModal/utils';
@@ -65,6 +77,18 @@ const METRICS_DRILLDOWN_CATEGORY = 'metrics-drilldown';
  */
 export function panelMenuBehavior(menu: VizPanelMenu) {
   const asyncFunc = async () => {
+    // Check feature flag and kiosk mode BEFORE building menu
+    const queryParams = locationService.getSearchObject();
+    const kioskMode = getKioskMode(queryParams);
+    const isKioskMode = kioskMode !== null;
+    const isFeatureFlagEnabled = isFeatureEnabled(SHOW_VISUALIZATION_DOTS_SHARE_EXTERNALLY);
+
+    // ALWAYS hide menu if in kiosk mode AND feature flag is disabled
+    if (isKioskMode && !isFeatureFlagEnabled) {
+      menu.setState({ items: [] });
+      return;
+    }
+
     // hm.. add another generic param to SceneObject to specify parent type?
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const panel = menu.parent as VizPanel;
@@ -86,7 +110,8 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
     }
 
     const isEditingPanel = Boolean(dashboard.state.editPanel);
-    if (!isEditingPanel) {
+    // View menu item - controlled by PANEL_MENU_ITEM_VIEW feature flag
+    if (!isEditingPanel && (isFeatureEnabled(PANEL_MENU_ITEM_VIEW) || !isKioskMode)) {
       items.push({
         text: t('panel.header-menu.view', `View`),
         iconClassName: 'eye',
@@ -98,7 +123,8 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
       });
     }
 
-    if (dashboard.canEditDashboard() && dashboard.state.editable && !isReadOnlyRepeat && !isEditingPanel) {
+    // Edit menu item - controlled by PANEL_MENU_ITEM_EDIT feature flag
+    if (dashboard.canEditDashboard() && dashboard.state.editable && !isReadOnlyRepeat && !isEditingPanel && (isFeatureEnabled(PANEL_MENU_ITEM_EDIT) || !isKioskMode)) {
       // We could check isEditing here but I kind of think this should always be in the menu,
       // and going into panel edit should make the dashboard go into edit mode is it's not already
       items.push({
@@ -183,6 +209,8 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
         },
       });
     } else {
+          if (isFeatureEnabled(PANEL_MENU_ITEM_SHARE)  || !isKioskMode) {
+
       items.push({
         text: t('panel.header-menu.share', 'Share'),
         iconClassName: 'share-alt',
@@ -191,6 +219,7 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
         },
         shortcut: 'p s',
       });
+    }
     }
 
     if (dashboard.state.isEditing && !isReadOnlyRepeat && !isEditingPanel) {
@@ -300,11 +329,15 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
       });
     }
 
-    if (exploreMenuItem) {
+    // Explore menu item - controlled by PANEL_MENU_ITEM_EXPLORE feature flag
+    if (exploreMenuItem && (isFeatureEnabled(PANEL_MENU_ITEM_EXPLORE) || !isKioskMode)) {
       items.push(exploreMenuItem);
     }
 
-    items.push(getInspectMenuItem(plugin, panel, dashboard));
+    // Inspect menu item - controlled by PANEL_MENU_ITEM_INSPECT feature flag
+    if (isFeatureEnabled(PANEL_MENU_ITEM_INSPECT) || !isKioskMode) {
+      items.push(getInspectMenuItem(plugin, panel, dashboard));
+    }
 
     setupGetPluginExtensions();
 
@@ -351,7 +384,8 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
       }
     }
 
-    if (moreSubMenu.length) {
+    // More submenu - controlled by PANEL_MENU_ITEM_MORE feature flag
+    if (moreSubMenu.length && (isFeatureEnabled(PANEL_MENU_ITEM_MORE) || !isKioskMode)) {
       items.push({
         type: 'submenu',
         text: t('panel.header-menu.more', `More...`),
@@ -363,7 +397,8 @@ export function panelMenuBehavior(menu: VizPanelMenu) {
       });
     }
 
-    if (dashboard.state.isEditing && !isReadOnlyRepeat && !isEditingPanel) {
+    // Remove menu item - controlled by PANEL_MENU_ITEM_REMOVE feature flag
+    if (dashboard.state.isEditing && !isReadOnlyRepeat && !isEditingPanel && (isFeatureEnabled(PANEL_MENU_ITEM_REMOVE) || !isKioskMode)) {
       items.push({
         text: '',
         type: 'divider',

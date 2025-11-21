@@ -1,6 +1,6 @@
 import { ThunkAction } from 'redux-thunk';
 
-import { StoreState } from 'app/types';
+import { StoreState } from 'app/types/store';
 
 import {
   loadFeaturesStart,
@@ -16,6 +16,7 @@ import { featureFlippingService } from '../services/featureFlipping/featureFlipp
 export function initializeFeatureFlags(): ThunkAction<void, StoreState, unknown, any> {
   return async (dispatch) => {
     try {
+      console.log('[initializeFeatureFlags] Starting...');
       dispatch(loadFeaturesStart());
 
       // Initialize the service (fetches plugin settings and features)
@@ -24,10 +25,14 @@ export function initializeFeatureFlags(): ThunkAction<void, StoreState, unknown,
       // Get all features from the service
       const features: FeatureFlag[] = featureFlippingService.getAllFeatures();
 
+      console.log('[initializeFeatureFlags] Loaded features:', features);
+      console.log('[initializeFeatureFlags] Total features count:', features.length);
+
       dispatch(loadFeaturesSuccess(features));
+      console.log('[initializeFeatureFlags] Successfully dispatched features to Redux');
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to load feature flags';
-      console.error('Error initializing feature flags:', error);
+      console.error('[initializeFeatureFlags] Error:', error);
       dispatch(loadFeaturesFailure(errorMessage));
     }
   };
