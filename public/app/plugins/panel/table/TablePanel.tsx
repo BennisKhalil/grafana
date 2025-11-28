@@ -19,6 +19,7 @@ import { TableSortByFieldState } from '@grafana/ui/internal';
 import { TableNG } from '@grafana/ui/unstable';
 import { getConfig } from 'app/core/config';
 
+import { TableExportButton, isTableExportButtonEnabled } from '../../../../../addon-alpha/us40/TableExportButton';
 import { getActions } from '../../../features/actions/utils';
 
 import { hasDeprecatedParentRowIndex, migrateFromParentRowIndexToNestedFrames } from './migrations';
@@ -49,7 +50,11 @@ export function TablePanel(props: Props) {
   const currentIndex = getCurrentFrameIndex(frames, options);
   const main = frames[currentIndex];
 
-  let tableHeight = height;
+  // Check if export button should be shown (check early for height calculation)
+  const showExportButton = isTableExportButtonEnabled();
+  const exportButtonHeight = showExportButton ? 37 : 0; // Button height + padding + border
+
+  let tableHeight = height - exportButtonHeight;
 
   if (!count || !hasFields) {
     return <PanelDataErrorView panelId={id} fieldConfig={fieldConfig} data={data} />;
@@ -59,7 +64,7 @@ export function TablePanel(props: Props) {
     const inputHeight = theme.spacing.gridSize * theme.components.height.md;
     const padding = theme.spacing.gridSize;
 
-    tableHeight = height - inputHeight - padding;
+    tableHeight = height - inputHeight - padding - exportButtonHeight;
   }
 
   const enableSharedCrosshair = panelContext.sync && panelContext.sync() !== DashboardCursorSync.Off;
@@ -93,6 +98,16 @@ export function TablePanel(props: Props) {
   );
 
   if (count === 1) {
+    if (showExportButton) {
+      return (
+        <div className={tableStyles.wrapper}>
+          <div className={tableStyles.exportButtonWrapper}>
+            <TableExportButton panelId={id} />
+          </div>
+          <div className={tableStyles.tableContainer}>{tableElement}</div>
+        </div>
+      );
+    }
     return tableElement;
   }
 
@@ -105,7 +120,12 @@ export function TablePanel(props: Props) {
 
   return (
     <div className={tableStyles.wrapper}>
-      {tableElement}
+      {showExportButton && (
+        <div className={tableStyles.exportButtonWrapper}>
+          <TableExportButton panelId={id} />
+        </div>
+      )}
+      <div className={tableStyles.tableContainer}>{tableElement}</div>
       <div className={tableStyles.selectWrapper}>
         <Select options={names} value={names[currentIndex]} onChange={(val) => onChangeTableSelection(val, props)} />
       </div>
@@ -214,5 +234,15 @@ const tableStyles = {
   }),
   selectWrapper: css({
     padding: '8px 8px 0px 8px',
+  }),
+  exportButtonWrapper: css({
+    display: 'flex',
+    justifyContent: 'flex-end',
+    padding: '4px 8px',
+    borderBottom: '1px solid rgba(204, 204, 220, 0.15)',
+  }),
+  tableContainer: css({
+    flex: 1,
+    overflow: 'hidden',
   }),
 };

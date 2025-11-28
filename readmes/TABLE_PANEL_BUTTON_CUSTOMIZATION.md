@@ -457,3 +457,82 @@ function getInspectMenuItem(
 | `public/app/features/dashboard-scene/inspect/PanelInspectDrawer.tsx` | The drawer component itself |
 | `public/app/features/inspector/types.ts` | `InspectTab` enum definition |
 | `public/app/features/dashboard-scene/utils/utils.ts` | `getDashboardSceneFor` utility |
+
+---
+
+## Implemented: Table Export Button (US40)
+
+A table export button feature has been implemented that adds an "Export" button to the Table panel header. When clicked, it opens the Inspect Data drawer where users can download data as CSV or Excel.
+
+### Feature Flag
+
+The feature is controlled by the `ENABLE_TABLE_EXPORT_BUTTON` feature flag.
+
+**Feature Flag Constant:** `FEATURE_ENABLE_TABLE_EXPORT_BUTTON`
+
+### Files Modified/Created
+
+| File | Type | Purpose |
+|------|------|---------|
+| `addon-alpha/us40/TableExportButton.tsx` | Created | Main export button component and logic |
+| `addon-alpha/us40/DataExportDrawer.tsx` | Created | Simplified drawer showing only Data tab (for kiosk mode) |
+| `public/app/core/constants/featureFlags.ts` | Modified | Added `ENABLE_TABLE_EXPORT_BUTTON` constant |
+| `public/app/plugins/panel/table/TablePanel.tsx` | Modified | Integrated the export button |
+
+### How It Works
+
+1. **Feature Flag Check**: The `isTableExportButtonEnabled()` function checks if the feature is enabled
+2. **Button Rendering**: If enabled, an "Export" button appears in the Table panel header
+3. **Dashboard Access**: Uses `getDashboardScenePageStateManager()` to access the current dashboard scene
+4. **Panel Lookup**: Finds the VizPanel by traversing the scene graph using the panel ID
+5. **Drawer Opening**: Opens the `DataExportDrawer` which shows only the Data tab (optimized for kiosk mode)
+
+### Kiosk Mode Optimization
+
+The `DataExportDrawer` is a simplified version of the standard `PanelInspectDrawer`:
+- **No tabs bar**: Only shows the Data tab content directly
+- **Clean title**: Shows "Export Data: [Panel Title]" instead of "Inspect: [Panel Title]"
+- **Focused UI**: Users see only the CSV/Excel export options without other inspect features
+
+### Code Structure
+
+```
+addon-alpha/us40/
+├── TableExportButton.tsx        # Export button component
+├── DataExportDrawer.tsx         # Simplified drawer with only Data tab
+├── tableHelper.ts               # Existing table header centering helper
+└── table-header-vertical-center.md  # Documentation
+```
+
+### Usage
+
+The button is automatically added to all Table panels when the feature flag is enabled. Users can:
+1. Click the "Export" button in the Table panel
+2. The Inspect Data drawer opens
+3. Click "Download CSV" to export data
+4. Toggle "Excel compatibility" for Excel-formatted CSV
+
+### Technical Implementation
+
+```tsx
+// Open inspect data drawer programmatically
+import { openInspectDataDrawer } from 'addon-alpha/us40/TableExportButton';
+
+// Call with panel ID
+openInspectDataDrawer(panelId);
+```
+
+The implementation:
+- Uses the `getDashboardScenePageStateManager()` to get the dashboard
+- Searches the scene graph to find the VizPanel by ID
+- Creates a `DataExportDrawer` instance (simplified drawer with only Data tab)
+- Calls `dashboard.showModal()` to display the drawer
+
+### DataExportDrawer vs PanelInspectDrawer
+
+| Feature | DataExportDrawer | PanelInspectDrawer |
+|---------|------------------|-------------------|
+| Tabs shown | Data only | Data, Stats, Query, JSON, etc. |
+| Tabs bar | Hidden | Visible |
+| Title | "Export Data: ..." | "Inspect: ..." |
+| Use case | Kiosk mode / Export only | Full panel inspection |
