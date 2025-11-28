@@ -50,47 +50,25 @@ export const FEATURE_FLAG_CONSTANTS = {
   PANEL_MENU_ITEM_MORE: 'FEATURE_PANEL_MENU_ITEM_MORE',
   PANEL_MENU_ITEM_REMOVE: 'FEATURE_PANEL_MENU_ITEM_REMOVE',
 
-  /**
-   * Enable keyboard shortcuts in kiosk mode
-   *
-   * When disabled: All keyboard shortcuts are blocked when kiosk mode is active
-   * When enabled: Keyboard shortcuts work normally even in kiosk mode
-   *
-   * Use case: Disable shortcuts for public displays/kiosks to prevent accidental interactions
-   */
   ENABLE_SHORTCUTS_IN_KIOSK: 'FEATURE_ENABLE_SHORTCUTS_IN_KIOSK',
 
-  // Add more feature flags here as needed
-  // Example:
-  // NEW_DASHBOARD_UI: 'new-dashboard-ui',
-  // ENHANCED_SEARCH: 'enhanced-search',
+  ENABLE_TABLE_HEADER_CENTERED_VERTICALLY: 'FEATURE_ENABLE_TABLE_HEADER_CENTERED_VERTICALLY',
+
 } as const;
 
-/**
- * Type representing all possible feature flag identifiers
- */
 export type FeatureFlagConstant = typeof FEATURE_FLAG_CONSTANTS[keyof typeof FEATURE_FLAG_CONSTANTS];
 
-/**
- * Helper function to validate if a string is a known feature flag
- */
+
 export function isKnownFeatureFlag(flag: string): flag is FeatureFlagConstant {
   return Object.values(FEATURE_FLAG_CONSTANTS).includes(flag as FeatureFlagConstant);
 }
 
-/**
- * Get all feature flag identifiers as an array
- */
+
 export function getAllFeatureFlagConstants(): FeatureFlagConstant[] {
   return Object.values(FEATURE_FLAG_CONSTANTS);
 }
 
-/**
- * Export individual constants for convenience
- * This allows both:
- * - import { FEATURE_FLAG_CONSTANTS } from '...'
- * - import { SHOW_VISUALIZATION_DOTS_SHARE_EXTERNALLY } from '...'
- */
+
 export const {
   SHOW_VISUALIZATION_DOTS_SHARE_EXTERNALLY,
   PANEL_MENU_ITEM_VIEW,
@@ -101,4 +79,5 @@ export const {
   PANEL_MENU_ITEM_MORE,
   PANEL_MENU_ITEM_REMOVE,
   ENABLE_SHORTCUTS_IN_KIOSK,
+  ENABLE_TABLE_HEADER_CENTERED_VERTICALLY,
 } = FEATURE_FLAG_CONSTANTS;

@@ -8,6 +8,7 @@ import { selectors } from '@grafana/e2e-selectors';
 import { t } from '@grafana/i18n';
 
 import { hidePanelMenuEffect } from '../../../../../addon-alpha/us33/hidePanelMenuHelper';
+import { centerTableHeaderColumnVertically } from '../../../../../addon-alpha/us40/tableHelper';
 import { useStyles2, useTheme2 } from '../../themes/ThemeContext';
 import { getFocusStyles } from '../../themes/mixins';
 import { DelayRender } from '../../utils/DelayRender';
@@ -155,6 +156,7 @@ export function PanelChrome({
   // Inject CSS to hide menu if needed
   useEffect(() => {
     hidePanelMenuEffect();
+    centerTableHeaderColumnVertically();
   }, []);
 
   const theme = useTheme2();

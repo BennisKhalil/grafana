@@ -3,7 +3,9 @@
     "allow": [
       "WebSearch",
       "Bash(find:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(dir \"C:\\Users\\khali\\Desktop\\alfa\\graf\\grafana\\public\\app\\plugins\\datasource\\grafana-postgresql-datasource\\dist\")",
+      "Bash(dir \"C:\\Users\\khali\\Desktop\\alfa\\graf\\grafana\\public\\app\\plugins\\datasource\\mysql\\dist\")"
     ],
     "deny": [],
     "ask": []
