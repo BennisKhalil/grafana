@@ -536,3 +536,168 @@ The implementation:
 | Tabs bar | Hidden | Visible |
 | Title | "Export Data: ..." | "Inspect: ..." |
 | Use case | Kiosk mode / Export only | Full panel inspection |
+
+---
+
+## Implemented: URL-Based Theme Injection (US40)
+
+A URL-based theme injection feature that allows customizing dashboard appearance via URL parameters. When the feature flag is enabled, the system reads 4 color parameters from the URL and injects custom CSS to theme the entire dashboard.
+
+### Feature Flag
+
+The feature is controlled by the `ENABLE_URL_THEME_INJECTION` feature flag.
+
+**Feature Flag Constant:** `FEATURE_ENABLE_URL_THEME_INJECTION`
+
+### URL Parameters
+
+All 4 parameters are required for the theme to be applied:
+
+| Parameter | Description | Example |
+|-----------|-------------|---------|
+| `theme_primary` | Primary/canvas background color | `0f0f1a` |
+| `theme_secondary` | Secondary/elevated background color | `1a1a2e` |
+| `theme_text` | Primary text color | `e8e8f0` |
+| `theme_text_secondary` | Secondary/muted text color | `8888a0` |
+
+**Color Format:** Hex color without `#` prefix (e.g., `0f0f1a` not `#0f0f1a`)
+
+### Example URLs
+
+```
+# Midnight Blue theme
+/d/dashboard-uid?theme_primary=0f0f1a&theme_secondary=1a1a2e&theme_text=e8e8f0&theme_text_secondary=8888a0
+
+# Forest Green theme
+/d/dashboard-uid?theme_primary=0a1f0a&theme_secondary=152815&theme_text=d0f0d0&theme_text_secondary=80b080
+
+# Cyberpunk Purple theme
+/d/dashboard-uid?theme_primary=1a0a2e&theme_secondary=2d1b4e&theme_text=f0e8ff&theme_text_secondary=b088d0
+```
+
+### Files Created/Modified
+
+| File | Type | Purpose |
+|------|------|---------|
+| `addon-alpha/us40/DashboardThemeInjector.tsx` | Created | Main theme injection component |
+| `addon-alpha/us40/custom-theme.css` | Created | Reference CSS template with all selectors |
+| `public/app/core/constants/featureFlags.ts` | Modified | Added `ENABLE_URL_THEME_INJECTION` constant |
+| `public/app/features/dashboard-scene/scene/DashboardSceneRenderer.tsx` | Modified | Integrated the theme injector |
+
+### How It Works
+
+1. **Feature Flag Check**: When the dashboard renders, `DashboardThemeInjector` checks if `ENABLE_URL_THEME_INJECTION` is enabled
+2. **URL Parsing**: Reads the 4 color parameters from `window.location.search`
+3. **Validation**: Validates each color is a valid 6-character hex code
+4. **CSS Generation**: Generates comprehensive CSS with:
+   - Base color variables
+   - Auto-derived colors using CSS `color-mix()`
+   - Dashboard background, panels, tables, charts, etc.
+5. **Injection**: Creates a `<style>` element with ID `custom-dashboard-theme` in the document head
+6. **Cleanup**: Removes the style element when navigating away from the dashboard
+
+### Architecture
+
+```
+DashboardSceneRenderer.tsx
+    │
+    └── <DashboardThemeInjector />
+            │
+            ├── useURLThemeInjection() hook
+            │       │
+            │       ├── getThemeColorsFromURL()  # Parse URL params
+            │       ├── generateThemeCSS()       # Generate CSS string
+            │       ├── injectThemeCSS()         # Inject <style> element
+            │       └── removeThemeCSS()         # Cleanup on unmount
+            │
+            └── Returns null (no visual output)
+```
+
+### CSS Selectors Affected
+
+The injected CSS themes the following dashboard elements:
+
+- **Dashboard container**: Main background and scrollable area
+- **Panel chrome**: Panel backgrounds, borders, headers, titles
+- **Table panel (TableNG)**: Headers, rows, cells, borders
+- **Stat panel**: Value text, description
+- **Bar gauge**: Labels, values
+- **Time series**: Legend text, axis labels
+- **Canvas panel**: Background
+- **Text panel**: Content styling
+- **Dashboard controls**: Time picker, refresh button, variables
+- **Scrollbars**: Custom scrollbar styling
+- **Tooltips and dropdowns**: Menu backgrounds and text
+
+### Code Structure
+
+```
+addon-alpha/us40/
+├── DashboardThemeInjector.tsx   # Main theme injection component
+├── custom-theme.css             # Reference CSS with all selectors
+├── TableExportButton.tsx        # Export button component
+├── DataExportDrawer.tsx         # Simplified drawer
+└── ...
+```
+
+### Usage Examples
+
+**Basic usage in URL:**
+```
+https://grafana.example.com/d/abc123/my-dashboard?theme_primary=0f0f1a&theme_secondary=1a1a2e&theme_text=e8e8f0&theme_text_secondary=8888a0
+```
+
+**Combined with kiosk mode:**
+```
+https://grafana.example.com/d/abc123/my-dashboard?kiosk=1&theme_primary=0f0f1a&theme_secondary=1a1a2e&theme_text=e8e8f0&theme_text_secondary=8888a0
+```
+
+### Technical Implementation
+
+```tsx
+// URL parameter names
+export const URL_PARAMS = {
+  PRIMARY: 'theme_primary',
+  SECONDARY: 'theme_secondary',
+  TEXT_PRIMARY: 'theme_text',
+  TEXT_SECONDARY: 'theme_text_secondary',
+} as const;
+
+// Parse colors from URL
+export function getThemeColorsFromURL(): ThemeColors | null {
+  const urlParams = new URLSearchParams(window.location.search);
+  const primary = parseColor(urlParams.get(URL_PARAMS.PRIMARY));
+  const secondary = parseColor(urlParams.get(URL_PARAMS.SECONDARY));
+  const textPrimary = parseColor(urlParams.get(URL_PARAMS.TEXT_PRIMARY));
+  const textSecondary = parseColor(urlParams.get(URL_PARAMS.TEXT_SECONDARY));
+
+  if (!primary || !secondary || !textPrimary || !textSecondary) {
+    return null;
+  }
+
+  return { primary, secondary, textPrimary, textSecondary };
+}
+
+// Component usage (in DashboardSceneRenderer)
+<DashboardThemeInjector />
+```
+
+### Theme Presets
+
+The `custom-theme.css` file includes several preset themes for reference:
+
+| Theme | Primary | Secondary | Text | Text Secondary |
+|-------|---------|-----------|------|----------------|
+| Midnight Blue | `0f0f1a` | `1a1a2e` | `e8e8f0` | `8888a0` |
+| Forest Green | `0a1f0a` | `152815` | `d0f0d0` | `80b080` |
+| Cyberpunk Purple | `1a0a2e` | `2d1b4e` | `f0e8ff` | `b088d0` |
+| Warm Sepia | `1a1410` | `2e2520` | `f0e8d8` | `b0a090` |
+| Ocean Teal | `0a1a1a` | `152828` | `d8f0f0` | `80b0b0` |
+
+### Notes
+
+- The theme only affects dashboards (injected in `DashboardSceneRenderer`)
+- If any of the 4 color parameters are missing or invalid, no theme is applied
+- The theme CSS is automatically removed when leaving the dashboard
+- Works alongside kiosk mode and other URL parameters
+- Colors must be valid 6-character hex codes (without `#` prefix)

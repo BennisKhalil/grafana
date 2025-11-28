@@ -1,0 +1,1003 @@
+/**
+ * Grafana Custom Theme Injection
+ *
+ * This CSS file transforms the entire Grafana dashboard design using 4 base colors.
+ * Inject this CSS globally to apply the custom theme.
+ *
+ * Usage:
+ * 1. Modify the 4 CSS variables in :root to match your brand
+ * 2. Inject this CSS via Grafana's custom branding, browser extension, or index.html
+ *
+ * Color System:
+ * - --theme-primary: Main background color (darkest)
+ * - --theme-secondary: Elevated surfaces (panels, cards)
+ * - --theme-text-primary: Main text color
+ * - --theme-text-secondary: Muted/secondary text color
+ * - --theme-accent: Auto-derived accent color (can be customized)
+ */
+
+:root {
+  /* ========================================
+     BASE COLORS - MODIFY THESE
+     ======================================== */
+  --theme-primary: #0f0f1a;
+  --theme-secondary: #1a1a2e;
+  --theme-text-primary: #e8e8f0;
+  --theme-text-secondary: #8888a0;
+
+  /* ========================================
+     DERIVED COLORS - AUTO-CALCULATED
+     ======================================== */
+  /* Backgrounds */
+  --theme-bg-canvas: var(--theme-primary);
+  --theme-bg-elevated: var(--theme-secondary);
+  --theme-bg-hover: color-mix(in srgb, var(--theme-secondary) 85%, var(--theme-text-primary) 15%);
+  --theme-bg-active: color-mix(in srgb, var(--theme-secondary) 75%, var(--theme-text-primary) 25%);
+
+  /* Borders */
+  --theme-border-weak: color-mix(in srgb, var(--theme-primary) 70%, var(--theme-text-secondary) 30%);
+  --theme-border-medium: color-mix(in srgb, var(--theme-primary) 55%, var(--theme-text-secondary) 45%);
+  --theme-border-strong: color-mix(in srgb, var(--theme-primary) 40%, var(--theme-text-secondary) 60%);
+
+  /* Text */
+  --theme-text-disabled: color-mix(in srgb, var(--theme-text-secondary) 60%, transparent 40%);
+  --theme-text-link: color-mix(in srgb, var(--theme-text-primary) 70%, #6699ff 30%);
+
+  /* Accent (override if needed) */
+  --theme-accent: #6366f1;
+  --theme-accent-hover: color-mix(in srgb, var(--theme-accent) 80%, black 20%);
+  --theme-accent-light: color-mix(in srgb, var(--theme-accent) 20%, transparent 80%);
+
+  /* Status Colors */
+  --theme-success: #22c55e;
+  --theme-warning: #f59e0b;
+  --theme-error: #ef4444;
+  --theme-info: #3b82f6;
+
+  /* Shadows */
+  --theme-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --theme-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4);
+  --theme-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* Spacing */
+  --theme-radius: 4px;
+  --theme-radius-lg: 8px;
+}
+
+
+/* ============================================================================
+   GLOBAL / BODY
+   ============================================================================ */
+
+html,
+body,
+#reactRoot,
+.grafana-app {
+  background-color: var(--theme-bg-canvas) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Main scrollable area */
+.scrollbar-view,
+.view,
+[class*="page-scrollbar"] {
+  background-color: var(--theme-bg-canvas) !important;
+}
+
+
+/* ============================================================================
+   NAVIGATION / HEADER
+   ============================================================================ */
+
+/* Top navbar */
+.navbar,
+[class*="navbar"],
+header,
+[class*="NavToolbar"],
+[class*="top-bar"] {
+  background-color: var(--theme-bg-elevated) !important;
+  border-bottom: 1px solid var(--theme-border-weak) !important;
+}
+
+/* Sidemenu */
+nav,
+[class*="sidemenu"],
+[class*="NavBar"],
+.sidemenu {
+  background-color: var(--theme-bg-elevated) !important;
+  border-right: 1px solid var(--theme-border-weak) !important;
+}
+
+/* Navigation links */
+nav a,
+[class*="sidemenu"] a,
+[class*="NavBar"] a {
+  color: var(--theme-text-secondary) !important;
+}
+
+nav a:hover,
+[class*="sidemenu"] a:hover,
+[class*="NavBar"] a:hover {
+  color: var(--theme-text-primary) !important;
+  background-color: var(--theme-bg-hover) !important;
+}
+
+nav a[class*="active"],
+[class*="sidemenu"] a[class*="active"] {
+  color: var(--theme-text-primary) !important;
+  background-color: var(--theme-bg-active) !important;
+}
+
+
+/* ============================================================================
+   DASHBOARD
+   ============================================================================ */
+
+/* Dashboard container */
+[class*="dashboard"],
+.dashboard-container,
+[data-testid="Dashboard controls"] {
+  background-color: var(--theme-bg-canvas) !important;
+}
+
+/* Dashboard controls bar */
+[class*="controls"],
+[class*="SubMenu"],
+[class*="dashboard-controls"] {
+  background-color: var(--theme-bg-canvas) !important;
+  border-bottom: 1px solid var(--theme-border-weak) !important;
+}
+
+/* Grid layout */
+.react-grid-layout {
+  background-color: transparent !important;
+}
+
+.react-grid-item {
+  background-color: transparent !important;
+}
+
+/* Add panel button */
+.dashboard-canvas-add-button,
+[data-testid*="add-panel"],
+[data-testid*="add-row"] {
+  background-color: var(--theme-bg-hover) !important;
+  border: 1px dashed var(--theme-border-medium) !important;
+  color: var(--theme-text-secondary) !important;
+}
+
+.dashboard-canvas-add-button:hover {
+  background-color: var(--theme-bg-active) !important;
+  border-color: var(--theme-accent) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+
+/* ============================================================================
+   PANELS
+   ============================================================================ */
+
+/* Panel container */
+[class*="panel-container"],
+.panel-container {
+  background-color: var(--theme-bg-elevated) !important;
+  border: 1px solid var(--theme-border-weak) !important;
+  border-radius: var(--theme-radius-lg) !important;
+  box-shadow: var(--theme-shadow-sm) !important;
+}
+
+/* Transparent panels */
+[class*="panel-transparent"],
+.panel-transparent {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+[class*="panel-transparent"]:hover {
+  border-color: var(--theme-border-weak) !important;
+}
+
+/* Panel header */
+[class*="panel-header"],
+[data-testid="header-container"],
+.panel-header {
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--theme-border-weak) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Panel title */
+[class*="panel-title"],
+[class*="panel-title"] h2,
+.panel-title {
+  color: var(--theme-text-primary) !important;
+}
+
+/* Panel title hover */
+[class*="panel-title"]:hover {
+  color: var(--theme-accent) !important;
+}
+
+/* Panel content */
+[class*="panel-content"],
+[data-testid="panel content"],
+.panel-content {
+  background-color: transparent !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Panel menu button */
+[class*="panel-menu"],
+.panel-menu-button {
+  color: var(--theme-text-secondary) !important;
+}
+
+[class*="panel-menu"]:hover {
+  color: var(--theme-text-primary) !important;
+  background-color: var(--theme-bg-hover) !important;
+}
+
+/* Panel loading bar */
+[class*="panel-loading"] {
+  background-color: var(--theme-accent) !important;
+}
+
+/* Panel error state */
+[class*="panel-error"],
+[class*="error-container"] {
+  background-color: color-mix(in srgb, var(--theme-error) 20%, var(--theme-bg-elevated) 80%) !important;
+  border-color: var(--theme-error) !important;
+}
+
+/* Selected panel */
+.dashboard-selected-element,
+[class*="selected"] {
+  outline: 2px solid var(--theme-accent) !important;
+  outline-offset: -2px;
+}
+
+
+/* ============================================================================
+   TABLES (TableNG / React Data Grid)
+   ============================================================================ */
+
+.rdg {
+  --rdg-background-color: var(--theme-bg-elevated) !important;
+  --rdg-header-background-color: var(--theme-bg-elevated) !important;
+  --rdg-row-background-color: var(--theme-bg-elevated) !important;
+  --rdg-row-hover-background-color: var(--theme-bg-hover) !important;
+  --rdg-border-color: var(--theme-border-weak) !important;
+  --rdg-color: var(--theme-text-primary) !important;
+  --rdg-selection-color: var(--theme-accent-light) !important;
+  --rdg-summary-border-color: var(--theme-border-medium) !important;
+}
+
+/* Table header */
+.rdg-header-row {
+  background-color: var(--theme-bg-elevated) !important;
+  border-bottom: 1px solid var(--theme-border-medium) !important;
+}
+
+.rdg-header-row .rdg-cell {
+  color: var(--theme-text-secondary) !important;
+  font-weight: 500 !important;
+}
+
+/* Table rows */
+.rdg-row {
+  background-color: var(--theme-bg-elevated) !important;
+}
+
+.rdg-row:hover {
+  background-color: var(--theme-bg-hover) !important;
+}
+
+.rdg-row:nth-child(even) {
+  background-color: color-mix(in srgb, var(--theme-bg-elevated) 95%, var(--theme-primary) 5%) !important;
+}
+
+/* Table cells */
+.rdg-cell {
+  color: var(--theme-text-primary) !important;
+  border-color: var(--theme-border-weak) !important;
+}
+
+/* Frozen columns */
+.rdg-cell-frozen {
+  background-color: var(--theme-bg-elevated) !important;
+}
+
+/* Summary/footer row */
+.rdg-summary-row {
+  background-color: var(--theme-bg-hover) !important;
+  border-top: 1px solid var(--theme-border-medium) !important;
+}
+
+/* Table cell actions */
+.table-cell-actions {
+  background-color: var(--theme-bg-hover) !important;
+}
+
+/* Table filter */
+[class*="headerFilter"],
+[class*="filterIcon"] {
+  color: var(--theme-text-secondary) !important;
+}
+
+[class*="filterIconEnabled"] {
+  color: var(--theme-accent) !important;
+}
+
+/* Table pagination */
+[class*="pagination"] {
+  background-color: var(--theme-bg-elevated) !important;
+  border-top: 1px solid var(--theme-border-weak) !important;
+  color: var(--theme-text-secondary) !important;
+}
+
+
+/* ============================================================================
+   FORMS / INPUTS
+   ============================================================================ */
+
+/* Input fields */
+input,
+textarea,
+select,
+[class*="input-"],
+.gf-form-input {
+  background-color: var(--theme-primary) !important;
+  border: 1px solid var(--theme-border-medium) !important;
+  border-radius: var(--theme-radius) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--theme-border-strong) !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--theme-accent) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--theme-accent-light) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--theme-text-disabled) !important;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background-color: var(--theme-bg-hover) !important;
+  color: var(--theme-text-disabled) !important;
+  cursor: not-allowed !important;
+}
+
+/* Labels */
+label,
+.gf-form-label {
+  color: var(--theme-text-secondary) !important;
+  background-color: transparent !important;
+}
+
+/* Form groups */
+.gf-form,
+[class*="form-group"] {
+  background-color: transparent !important;
+}
+
+
+/* ============================================================================
+   BUTTONS
+   ============================================================================ */
+
+/* Base button styles */
+button,
+[class*="button"],
+.btn {
+  border-radius: var(--theme-radius) !important;
+  transition: all 0.15s ease !important;
+}
+
+/* Primary buttons */
+button[class*="primary"],
+.btn-primary,
+[class*="button"][class*="primary"] {
+  background-color: var(--theme-accent) !important;
+  border-color: var(--theme-accent) !important;
+  color: white !important;
+}
+
+button[class*="primary"]:hover,
+.btn-primary:hover {
+  background-color: var(--theme-accent-hover) !important;
+  border-color: var(--theme-accent-hover) !important;
+}
+
+/* Secondary buttons */
+button[class*="secondary"],
+.btn-secondary,
+[class*="button"][class*="secondary"] {
+  background-color: var(--theme-bg-hover) !important;
+  border: 1px solid var(--theme-border-medium) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+button[class*="secondary"]:hover,
+.btn-secondary:hover {
+  background-color: var(--theme-bg-active) !important;
+  border-color: var(--theme-border-strong) !important;
+}
+
+/* Destructive buttons */
+button[class*="destructive"],
+button[class*="danger"],
+.btn-danger {
+  background-color: var(--theme-error) !important;
+  border-color: var(--theme-error) !important;
+  color: white !important;
+}
+
+button[class*="destructive"]:hover,
+button[class*="danger"]:hover,
+.btn-danger:hover {
+  background-color: color-mix(in srgb, var(--theme-error) 80%, black 20%) !important;
+}
+
+/* Disabled buttons */
+button:disabled,
+.btn:disabled {
+  background-color: var(--theme-bg-hover) !important;
+  border-color: var(--theme-border-weak) !important;
+  color: var(--theme-text-disabled) !important;
+  cursor: not-allowed !important;
+  opacity: 0.6 !important;
+}
+
+/* Icon buttons */
+[class*="icon-button"],
+[class*="IconButton"] {
+  color: var(--theme-text-secondary) !important;
+  background-color: transparent !important;
+}
+
+[class*="icon-button"]:hover,
+[class*="IconButton"]:hover {
+  color: var(--theme-text-primary) !important;
+  background-color: var(--theme-bg-hover) !important;
+}
+
+
+/* ============================================================================
+   DROPDOWNS / MENUS
+   ============================================================================ */
+
+/* Dropdown container */
+[class*="dropdown"],
+[class*="menu"],
+[class*="Menu"],
+.dropdown-menu {
+  background-color: var(--theme-bg-elevated) !important;
+  border: 1px solid var(--theme-border-medium) !important;
+  border-radius: var(--theme-radius) !important;
+  box-shadow: var(--theme-shadow-lg) !important;
+}
+
+/* Menu items */
+[class*="menu-item"],
+[class*="MenuItem"],
+.dropdown-item {
+  color: var(--theme-text-primary) !important;
+  background-color: transparent !important;
+}
+
+[class*="menu-item"]:hover,
+[class*="MenuItem"]:hover,
+.dropdown-item:hover {
+  background-color: var(--theme-bg-hover) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+[class*="menu-item"][class*="active"],
+[class*="menu-item"][class*="selected"] {
+  background-color: var(--theme-accent-light) !important;
+  color: var(--theme-accent) !important;
+}
+
+/* Menu dividers */
+[class*="menu-divider"],
+.dropdown-divider {
+  border-color: var(--theme-border-weak) !important;
+}
+
+/* Menu groups */
+[class*="menu-group-label"] {
+  color: var(--theme-text-secondary) !important;
+}
+
+
+/* ============================================================================
+   MODALS / DIALOGS / DRAWERS
+   ============================================================================ */
+
+/* Modal backdrop */
+[class*="modal-backdrop"],
+[class*="overlay"],
+.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Modal content */
+[class*="modal"],
+[class*="Modal"],
+.modal-content {
+  background-color: var(--theme-bg-elevated) !important;
+  border: 1px solid var(--theme-border-medium) !important;
+  border-radius: var(--theme-radius-lg) !important;
+  box-shadow: var(--theme-shadow-lg) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Modal header */
+[class*="modal-header"],
+[class*="ModalHeader"] {
+  border-bottom: 1px solid var(--theme-border-weak) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Modal footer */
+[class*="modal-footer"],
+[class*="ModalFooter"] {
+  border-top: 1px solid var(--theme-border-weak) !important;
+}
+
+/* Drawer */
+[class*="drawer"],
+[class*="Drawer"] {
+  background-color: var(--theme-bg-elevated) !important;
+  border-left: 1px solid var(--theme-border-medium) !important;
+  box-shadow: var(--theme-shadow-lg) !important;
+}
+
+
+/* ============================================================================
+   TOOLTIPS
+   ============================================================================ */
+
+[class*="tooltip"],
+[class*="Tooltip"],
+.tooltip {
+  background-color: var(--theme-bg-elevated) !important;
+  border: 1px solid var(--theme-border-medium) !important;
+  border-radius: var(--theme-radius) !important;
+  box-shadow: var(--theme-shadow-md) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+[class*="tooltip-arrow"]::before,
+.tooltip-arrow::before {
+  border-color: var(--theme-bg-elevated) !important;
+}
+
+
+/* ============================================================================
+   TABS
+   ============================================================================ */
+
+[class*="tab"],
+[class*="Tab"],
+.nav-tabs .nav-link {
+  color: var(--theme-text-secondary) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+[class*="tab"]:hover,
+[class*="Tab"]:hover,
+.nav-tabs .nav-link:hover {
+  color: var(--theme-text-primary) !important;
+  background-color: var(--theme-bg-hover) !important;
+}
+
+[class*="tab"][class*="active"],
+[class*="Tab"][class*="active"],
+.nav-tabs .nav-link.active {
+  color: var(--theme-accent) !important;
+  background-color: transparent !important;
+  border-bottom: 2px solid var(--theme-accent) !important;
+}
+
+[class*="tabsBar"],
+[class*="tabs-bar"],
+.nav-tabs {
+  border-bottom: 1px solid var(--theme-border-weak) !important;
+}
+
+
+/* ============================================================================
+   CARDS
+   ============================================================================ */
+
+[class*="card"],
+[class*="Card"],
+.card {
+  background-color: var(--theme-bg-elevated) !important;
+  border: 1px solid var(--theme-border-weak) !important;
+  border-radius: var(--theme-radius-lg) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+[class*="card"]:hover {
+  border-color: var(--theme-border-medium) !important;
+  box-shadow: var(--theme-shadow-sm) !important;
+}
+
+
+/* ============================================================================
+   ALERTS / NOTIFICATIONS
+   ============================================================================ */
+
+/* Success */
+[class*="alert"][class*="success"],
+[class*="Alert"][class*="success"] {
+  background-color: color-mix(in srgb, var(--theme-success) 15%, var(--theme-bg-elevated) 85%) !important;
+  border-color: var(--theme-success) !important;
+  color: var(--theme-success) !important;
+}
+
+/* Warning */
+[class*="alert"][class*="warning"],
+[class*="Alert"][class*="warning"] {
+  background-color: color-mix(in srgb, var(--theme-warning) 15%, var(--theme-bg-elevated) 85%) !important;
+  border-color: var(--theme-warning) !important;
+  color: var(--theme-warning) !important;
+}
+
+/* Error */
+[class*="alert"][class*="error"],
+[class*="Alert"][class*="error"],
+[class*="alert"][class*="danger"] {
+  background-color: color-mix(in srgb, var(--theme-error) 15%, var(--theme-bg-elevated) 85%) !important;
+  border-color: var(--theme-error) !important;
+  color: var(--theme-error) !important;
+}
+
+/* Info */
+[class*="alert"][class*="info"],
+[class*="Alert"][class*="info"] {
+  background-color: color-mix(in srgb, var(--theme-info) 15%, var(--theme-bg-elevated) 85%) !important;
+  border-color: var(--theme-info) !important;
+  color: var(--theme-info) !important;
+}
+
+
+/* ============================================================================
+   TIME PICKER
+   ============================================================================ */
+
+[data-testid*="TimePicker"],
+[class*="time-picker"],
+[class*="TimePicker"] {
+  background-color: var(--theme-bg-elevated) !important;
+  border-color: var(--theme-border-medium) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Calendar */
+.react-calendar,
+[class*="calendar"],
+[class*="Calendar"] {
+  background-color: var(--theme-bg-elevated) !important;
+  border-color: var(--theme-border-medium) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+.react-calendar__tile {
+  color: var(--theme-text-primary) !important;
+}
+
+.react-calendar__tile:hover {
+  background-color: var(--theme-bg-hover) !important;
+}
+
+.react-calendar__tile--active,
+.react-calendar__tile--rangeStart,
+.react-calendar__tile--rangeEnd {
+  background-color: var(--theme-accent) !important;
+  color: white !important;
+}
+
+.react-calendar__tile--now {
+  background-color: var(--theme-accent-light) !important;
+}
+
+
+/* ============================================================================
+   VARIABLES (Dashboard Variables)
+   ============================================================================ */
+
+[class*="variable"],
+[class*="submenu"],
+[data-testid*="submenuItem"] {
+  background-color: var(--theme-primary) !important;
+  border-color: var(--theme-border-medium) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+
+/* ============================================================================
+   VISUALIZATION SPECIFIC
+   ============================================================================ */
+
+/* Stat panel */
+[class*="big-value"],
+[class*="BigValue"] {
+  color: var(--theme-text-primary) !important;
+}
+
+/* Legend */
+[class*="VizLegend"],
+[class*="legend"] {
+  color: var(--theme-text-secondary) !important;
+}
+
+[class*="VizLegend"] [class*="label"],
+[class*="legend-item"] {
+  color: var(--theme-text-primary) !important;
+}
+
+/* No data message */
+[class*="no-data"],
+[class*="NoData"] {
+  color: var(--theme-text-secondary) !important;
+}
+
+/* Graph annotations */
+[class*="annotation"],
+[data-testid*="annotation"] {
+  background-color: var(--theme-accent-light) !important;
+  border-color: var(--theme-accent) !important;
+}
+
+
+/* ============================================================================
+   LINKS
+   ============================================================================ */
+
+a {
+  color: var(--theme-text-link) !important;
+}
+
+a:hover {
+  color: var(--theme-accent) !important;
+}
+
+a:visited {
+  color: var(--theme-text-link) !important;
+}
+
+
+/* ============================================================================
+   SCROLLBARS
+   ============================================================================ */
+
+/* Webkit scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-text-secondary);
+}
+
+/* Firefox scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-border-strong) var(--theme-primary);
+}
+
+
+/* ============================================================================
+   TEXT / MARKDOWN
+   ============================================================================ */
+
+.markdown-html,
+[class*="markdown"] {
+  color: var(--theme-text-primary) !important;
+}
+
+.markdown-html h1,
+.markdown-html h2,
+.markdown-html h3,
+.markdown-html h4,
+.markdown-html h5,
+.markdown-html h6 {
+  color: var(--theme-text-primary) !important;
+}
+
+.markdown-html code {
+  background-color: var(--theme-primary) !important;
+  color: var(--theme-accent) !important;
+  padding: 2px 6px !important;
+  border-radius: var(--theme-radius) !important;
+}
+
+.markdown-html pre {
+  background-color: var(--theme-primary) !important;
+  border: 1px solid var(--theme-border-weak) !important;
+  border-radius: var(--theme-radius) !important;
+}
+
+.markdown-html blockquote {
+  border-left: 3px solid var(--theme-accent) !important;
+  color: var(--theme-text-secondary) !important;
+}
+
+.markdown-html table {
+  border-color: var(--theme-border-weak) !important;
+}
+
+.markdown-html th,
+.markdown-html td {
+  border-color: var(--theme-border-weak) !important;
+}
+
+.markdown-html th {
+  background-color: var(--theme-bg-hover) !important;
+}
+
+
+/* ============================================================================
+   MONACO EDITOR
+   ============================================================================ */
+
+.monaco-editor,
+.monaco-editor .margin,
+.monaco-editor-background {
+  background-color: var(--theme-primary) !important;
+}
+
+.monaco-editor .line-numbers {
+  color: var(--theme-text-disabled) !important;
+}
+
+
+/* ============================================================================
+   LOADING STATES
+   ============================================================================ */
+
+[class*="spinner"],
+[class*="Spinner"],
+[class*="loading"] {
+  color: var(--theme-accent) !important;
+}
+
+[class*="skeleton"],
+[class*="Skeleton"] {
+  background-color: var(--theme-bg-hover) !important;
+}
+
+
+/* ============================================================================
+   SELECTION
+   ============================================================================ */
+
+::selection {
+  background-color: var(--theme-accent-light) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+
+/* ============================================================================
+   FOCUS STATES
+   ============================================================================ */
+
+*:focus-visible {
+  outline: 2px solid var(--theme-accent) !important;
+  outline-offset: 2px !important;
+}
+
+
+/* ============================================================================
+   EXAMPLE THEME PRESETS
+   ============================================================================ */
+
+/*
+ * To use a preset, copy the :root variables and paste them above,
+ * replacing the default values.
+ */
+
+/* --- Midnight Blue --- */
+/*
+:root {
+  --theme-primary: #0a0e1a;
+  --theme-secondary: #141b2d;
+  --theme-text-primary: #e4e8f0;
+  --theme-text-secondary: #7a8599;
+  --theme-accent: #3b82f6;
+}
+*/
+
+/* --- Forest Green --- */
+/*
+:root {
+  --theme-primary: #071210;
+  --theme-secondary: #0f1f1a;
+  --theme-text-primary: #d8f0e8;
+  --theme-text-secondary: #6b9080;
+  --theme-accent: #22c55e;
+}
+*/
+
+/* --- Cyberpunk Purple --- */
+/*
+:root {
+  --theme-primary: #0d0614;
+  --theme-secondary: #1a0f2e;
+  --theme-text-primary: #f0e8f8;
+  --theme-text-secondary: #9080a0;
+  --theme-accent: #a855f7;
+}
+*/
+
+/* --- Warm Ember --- */
+/*
+:root {
+  --theme-primary: #12100a;
+  --theme-secondary: #1f1a10;
+  --theme-text-primary: #f5f0e0;
+  --theme-text-secondary: #a09070;
+  --theme-accent: #f59e0b;
+}
+*/
+
+/* --- Ocean Teal --- */
+/*
+:root {
+  --theme-primary: #0a1214;
+  --theme-secondary: #101d20;
+  --theme-text-primary: #e0f0f0;
+  --theme-text-secondary: #6090a0;
+  --theme-accent: #14b8a6;
+}
+*/
+
+/* --- Rose Pink --- */
+/*
+:root {
+  --theme-primary: #140a0e;
+  --theme-secondary: #2a1018;
+  --theme-text-primary: #f8e8f0;
+  --theme-text-secondary: #a07080;
+  --theme-accent: #f43f5e;
+}
+*/
+
+/* --- Monochrome --- */
+/*
+:root {
+  --theme-primary: #0a0a0a;
+  --theme-secondary: #171717;
+  --theme-text-primary: #fafafa;
+  --theme-text-secondary: #a3a3a3;
+  --theme-accent: #fafafa;
+}
+*/
